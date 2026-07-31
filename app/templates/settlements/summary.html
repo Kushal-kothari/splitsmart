@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Settlement — {{ group.name }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{{ group.name }} — settlement</h1>
+  <p class="muted">Balances across every finalized expense in this group, netted down to the fewest payments needed.</p>
+</div>
+
+<div class="card">
+  <h2>Balances</h2>
+  <table>
+    <thead><tr><th>Member</th><th>Net</th></tr></thead>
+    <tbody>
+      {% for member_id, cents in balances.items() %}
+        <tr>
+          <td>{{ names.get(member_id, "?") }}</td>
+          <td class="{{ 'credit' if cents > 0 else 'debit' if cents < 0 else '' }}">
+            {% if cents > 0 %}is owed {{ cents_to_str(cents) }}
+            {% elif cents < 0 %}owes {{ cents_to_str(-cents) }}
+            {% else %}settled up{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Who pays whom</h2>
+  {% if transactions %}
+    <table>
+      <thead><tr><th>From</th><th>To</th><th>Amount</th><th></th></tr></thead>
+      <tbody>
+        {% for from_id, to_id, amount in transactions %}
+          <tr>
+            <td>{{ names.get(from_id, "?") }}</td>
+            <td>{{ names.get(to_id, "?") }}</td>
+            <td>{{ cents_to_str(amount) }}</td>
+            <td>
+              <form method="post" action="{{ url_for('settlements.mark_paid', group_id=group.id) }}">
+                <input type="hidden" name="from_member_id" value="{{ from_id }}">
+                <input type="hidden" name="to_member_id" value="{{ to_id }}">
+                <input type="hidden" name="amount" value="{{ cents_to_str(amount) }}">
+                <button type="submit" class="secondary">Mark paid</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">Everyone's settled up 🎉</p>
+  {% endif %}
+</div>
+
+{% if history %}
+<div class="card">
+  <h2>Payment history</h2>
+  <table>
+    <thead><tr><th>From</th><th>To</th><th>Amount</th><th>When</th></tr></thead>
+    <tbody>
+      {% for s in history %}
+        <tr>
+          <td>{{ s.from_member.display_name }}</td>
+          <td>{{ s.to_member.display_name }}</td>
+          <td>{{ cents_to_str(s.amount_cents) }}</td>
+          <td class="muted">{{ s.settled_at.strftime("%Y-%m-%d %H:%M") }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

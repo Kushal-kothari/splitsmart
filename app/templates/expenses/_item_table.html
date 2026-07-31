@@ -1,0 +1,45 @@
+<div id="item-table">
+  <table>
+    <thead>
+      <tr>
+        <th>Item</th>
+        <th>Price</th>
+        {% for m in members %}<th>{{ m.display_name }}</th>{% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in expense.items %}
+        <tr {% if item.id in unassigned_item_ids %}style="background:#fef2f2"{% endif %}>
+          <td>{{ item.name }} {% if item.quantity > 1 %}(x{{ item.quantity }}){% endif %}</td>
+          <td>{{ cents_to_str(item.total_cents) }}</td>
+          {% for m in members %}
+            <td>
+              <form hx-post="{{ url_for('expenses.toggle_consumer', group_id=group.id, expense_id=expense.id, item_id=item.id, target_member_id=m.id) }}"
+                    hx-target="#item-table" hx-swap="outerHTML">
+                <button type="submit" class="consumer-checkbox" style="background:none;border:none;cursor:pointer;font-size:1.1rem;">
+                  {% if (item.id, m.id) in consumer_map %}✅{% else %}⬜{% endif %}
+                </button>
+              </form>
+            </td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if unassigned_item_ids %}
+    <p class="muted" style="color:#dc2626;">Some items have nobody assigned yet — their cost won't show up in anyone's balance until someone checks them off.</p>
+  {% endif %}
+
+  <h3>Running total for this expense</h3>
+  <table>
+    <thead><tr><th>Member</th><th>Owes {{ expense.payer.display_name }}</th></tr></thead>
+    <tbody>
+      {% for m in members %}
+        {% if m.id != expense.payer_member_id %}
+          <tr><td>{{ m.display_name }}</td><td>{{ cents_to_str(member_owed_cents.get(m.id, 0)) }}</td></tr>
+        {% endif %}
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

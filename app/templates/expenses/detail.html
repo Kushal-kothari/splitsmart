@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ expense.title }} — SplitSmart{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{{ expense.title }}</h1>
+  <p class="muted">
+    Paid by {{ expense.payer.display_name }} · subtotal {{ cents_to_str(expense.subtotal_cents) }},
+    tax {{ cents_to_str(expense.tax_cents) }}, tip {{ cents_to_str(expense.tip_cents) }},
+    total {{ cents_to_str(expense.total_cents) }} {{ group.currency }}
+  </p>
+  <p class="muted">Tap the box under your name for every item you had.</p>
+
+  {% include "expenses/_item_table.html" %}
+
+  <p><a href="{{ url_for('settlements.summary', group_id=group.id) }}">View group settlement →</a></p>
+</div>
+{% endblock %}

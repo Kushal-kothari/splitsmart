@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Join {{ group.name }} — SplitSmart{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Join "{{ group.name }}"</h1>
+  <p class="muted">You're logged in as {{ current_user.email }}. Pick how friends will see your name in this group.</p>
+  <form method="post" action="{{ url_for('groups.join_confirm', join_token=group.join_token) }}">
+    <label for="display_name">Display name</label>
+    <input type="text" id="display_name" name="display_name" required autofocus>
+    <br><br>
+    <button type="submit">Join group</button>
+  </form>
+</div>
+{% endblock %}

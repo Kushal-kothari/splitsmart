@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Verify code — SplitSmart{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Enter your code</h1>
+  <p class="muted">We sent a 6-digit code to <strong>{{ email }}</strong>. In dev mode, check the server console/logs for it.</p>
+  <form method="post">
+    <input type="hidden" name="next" value="{{ next }}">
+    <label for="code">Code</label>
+    <input type="text" id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autofocus>
+    <br><br>
+    <button type="submit">Verify</button>
+  </form>
+  <p><a href="{{ url_for('auth.login', next=next) }}">Use a different email / resend</a></p>
+</div>
+{% endblock %}

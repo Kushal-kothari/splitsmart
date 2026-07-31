@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.db
+instance/
+app/static/receipts/*
+!app/static/receipts/.gitkeep
+.pytest_cache/

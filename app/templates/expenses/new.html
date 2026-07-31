@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Upload receipt — SplitSmart{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Upload a receipt</h1>
+  <p class="muted">You're paying for this one — Claude will read the items, tax, tip, and total off the photo. You'll get to fix anything it gets wrong before it's shared.</p>
+  <form method="post" action="{{ url_for('expenses.create', group_id=group.id) }}" enctype="multipart/form-data">
+    <label for="title">What's this for?</label>
+    <input type="text" id="title" name="title" placeholder="Dinner at Nobu" value="Receipt">
+
+    <label for="receipt">Receipt photo</label>
+    <input type="file" id="receipt" name="receipt" accept="image/*" required>
+
+    <br><br>
+    <button type="submit">Extract items</button>
+  </form>
+</div>
+{% endblock %}

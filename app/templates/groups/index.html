@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Your groups — SplitSmart{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Create a group</h1>
+  <form method="post" action="{{ url_for('groups.create') }}">
+    <label for="name">Group name</label>
+    <input type="text" id="name" name="name" placeholder="Cabo trip" required>
+
+    <label for="display_name">Your display name</label>
+    <input type="text" id="display_name" name="display_name" placeholder="How friends will see you" required>
+
+    <label for="currency">Currency</label>
+    <input type="text" id="currency" name="currency" value="USD" maxlength="3">
+
+    <br><br>
+    <button type="submit">Create group</button>
+  </form>
+</div>
+
+<h2>Your groups</h2>
+{% if memberships %}
+  {% for m in memberships %}
+    <div class="card">
+      <a href="{{ url_for('groups.dashboard', group_id=m.group.id) }}"><strong>{{ m.group.name }}</strong></a>
+      <p class="muted">You're in as {{ m.display_name }} · {{ m.group.currency }}</p>
+    </div>
+  {% endfor %}
+{% else %}
+  <p class="muted">No groups yet — create one above, or ask a friend for their invite link.</p>
+{% endif %}
+{% endblock %}

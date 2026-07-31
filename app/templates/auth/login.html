@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Log in — SplitSmart{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Log in</h1>
+  <p class="muted">Enter your email and we'll send you a one-time code.</p>
+  <form method="post">
+    <input type="hidden" name="next" value="{{ next }}">
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" required value="{{ email or '' }}" autofocus>
+    <br><br>
+    <button type="submit">Send code</button>
+  </form>
+</div>
+{% endblock %}

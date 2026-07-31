@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Review receipt — SplitSmart{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Review "{{ expense.title }}"</h1>
+  {% if expense.receipt_image_url %}
+    <img src="{{ expense.receipt_image_url }}" alt="Receipt" style="max-width:100%; border-radius:8px; margin-bottom:1rem;">
+  {% endif %}
+  <p class="muted">Fix anything Claude got wrong, then save. Add items in the blank rows if any are missing.</p>
+
+  <form method="post" action="{{ url_for('expenses.review_save', group_id=group.id, expense_id=expense.id) }}">
+    <label for="title">Title</label>
+    <input type="text" id="title" name="title" value="{{ expense.title }}">
+
+    <label>Paid by</label>
+    <select name="payer_member_id">
+      {% for m in group.members %}
+        <option value="{{ m.id }}" {% if m.id == expense.payer_member_id %}selected{% endif %}>{{ m.display_name }}</option>
+      {% endfor %}
+    </select>
+
+    <h3>Items</h3>
+    <div class="item-row-grid"><strong>Name</strong><strong>Unit price</strong><strong>Qty</strong></div>
+    {% for item in expense.items %}
+      <div class="item-row-grid item-row">
+        <input type="text" name="item_name" value="{{ item.name }}">
+        <input type="number" step="0.01" name="item_price" value="{{ cents_to_str(item.unit_price_cents) }}">
+        <input type="number" name="item_quantity" value="{{ item.quantity }}" min="1">
+      </div>
+    {% endfor %}
+    {% for _ in spare_rows %}
+      <div class="item-row-grid item-row">
+        <input type="text" name="item_name" placeholder="Add item...">
+        <input type="number" step="0.01" name="item_price" value="0.00">
+        <input type="number" name="item_quantity" value="1" min="1">
+      </div>
+    {% endfor %}
+
+    <h3>Totals</h3>
+    <label for="subtotal">Subtotal</label>
+    <input type="number" step="0.01" id="subtotal" name="subtotal" value="{{ cents_to_str(expense.subtotal_cents) }}">
+    <label for="tax">Tax</label>
+    <input type="number" step="0.01" id="tax" name="tax" value="{{ cents_to_str(expense.tax_cents) }}">
+    <label for="tip">Tip</label>
+    <input type="number" step="0.01" id="tip" name="tip" value="{{ cents_to_str(expense.tip_cents) }}">
+    <label for="total">Total</label>
+    <input type="number" step="0.01" id="total" name="total" value="{{ cents_to_str(expense.total_cents) }}">
+
+    <br><br>
+    <button type="submit">Save changes</button>
+  </form>
+
+  <form method="post" action="{{ url_for('expenses.finalize', group_id=group.id, expense_id=expense.id) }}" style="margin-top:1rem;">
+    <button type="submit">Looks good — finalize</button>
+  </form>
+</div>
+{% endblock %}
